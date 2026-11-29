@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10245b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VP Attendance">
+<title>Vishwakarma Packers Attendance Pro</title>
+<style>
+:root{--cyan:#08d6dc;--navy:#10245b;--red:#b51c13;--line:#30343b;--green:#176b35}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef2f5;color:#172033;font-family:Arial,"Noto Sans Devanagari",sans-serif;padding:12px}
+.app{max-width:1000px;margin:auto}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px}
+button,.file-label{border:0;border-radius:8px;padding:10px 13px;background:var(--navy);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary,.file-label{background:#e0f7f8;color:#12314b;border:1px solid #9ddfe2}
+button.danger{background:#9f2424}
+button.install-btn{background:#176b35;display:none}
+.file-label input{display:none}
+.sheet{background:#fff;border:2px solid #243b5a;padding:10px;box-shadow:0 4px 18px #0001;border-radius:8px}
+.brand{text-align:center;color:#b51c45;font-size:23px;font-weight:800;padding:3px}
+.address{text-align:center;font-size:12px;font-weight:700;color:#283a59;margin:2px 0 8px}
+.meta{width:100%;border-collapse:collapse;table-layout:fixed}
+.meta td{border:1px solid #555;padding:6px;font-weight:700}
+.meta td:first-child{width:28%;background:#f5f7fa}
+.meta input{width:100%;border:0;outline:0;font-weight:700;color:#17366e;text-align:center;font-size:15px;background:transparent}
+.meta select{width:100%;border:0;background:transparent;font-weight:700;color:#17366e;font-size:15px}
+.meta .month-controls{display:flex;gap:6px;align-items:center}
+.meta .month-controls select{flex:1}
+.meta .month-controls input{max-width:90px}
+.table-wrap{overflow-x:auto;margin-top:8px}
+table.att{border-collapse:collapse;width:100%;min-width:620px;table-layout:fixed}
+.att th,.att td{border:1px solid #454545;text-align:center;padding:4px 3px;height:30px;font-size:12px}
+.att th{font-weight:800;background:#f7f8fa}
+.att th:nth-child(1){width:8%}.att th:nth-child(2){width:23%}.att th:nth-child(3){width:17%}.att th:nth-child(4){width:27%}.att th:nth-child(5){width:25%}
+.att td input,.att td select{width:100%;border:0;outline:0;background:transparent;text-align:center;font-size:13px;min-width:0;padding:3px;color:#1c2c45}
+.att td select.status-P{color:#176b35 !important;background:#eaf8ef;font-weight:800}.att td select.status-A{color:#b51c13 !important;background:#fdecea;font-weight:800}
+.att td input:focus,.meta input:focus{background:#e9fbfc;outline:1px solid var(--cyan)}
+.day{font-weight:800;color:#20365c}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border:1px solid #333}
+.sum{border-right:1px solid #555;text-align:center;padding:7px 2px;font-size:12px;font-weight:700}
+.sum:last-child{border:0}
+.sum strong{display:block;font-size:20px;margin-top:4px;color:#153b79}
+.sum:nth-child(1) strong{color:var(--green)}.sum:nth-child(2) strong{color:#9b6a00}.sum:nth-child(3) strong{color:#153b79}
+.signature{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:12px;font-weight:700}
+.signature input{border:0;border-bottom:1px solid #333;width:170px;text-align:center;font-size:14px}
+.note{text-align:center;color:#596579;font-size:11px;margin-top:8px}
+@media(max-width:600px){body{padding:5px}.sheet{padding:6px}.brand{font-size:19px}.summary{grid-template-columns:repeat(3,1fr)}.sum:nth-child(3){border-right:0}.sum:nth-child(n+4){border-top:1px solid #555}.meta td{padding:5px 3px;font-size:12px}.meta input,.meta select{font-size:13px}}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ body{background:#fff;padding:0}.app{max-width:none}.toolbar,.note{display:none}.sheet{border:1.5px solid #243b5a;box-shadow:none;padding:7px}
+ .att th,.att td{height:23px;padding:2px;font-size:10px}.att td input,.att td select{font-size:10px}
+ .brand{font-size:20px}.meta td{padding:4px}.summary{margin-top:6px}.sum{padding:5px;font-size:10px}.sum strong{font-size:16px}
+ input,select{-webkit-appearance:none;appearance:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="toolbar">
+  <button id="installBtn" class="install-btn">📲 Install App</button>
+  <button onclick="window.print()">🖨️ Print / PDF</button>
+  <button class="secondary" onclick="downloadBackup()">⬇ Backup</button>
+  <label class="file-label">⬆ Restore<input type="file" accept="application/json,.json" onchange="restoreBackup(event)"></label>
+  <button class="secondary" onclick="saveNow()">💾 Save</button>
+  <button class="danger" onclick="clearMonth()">Clear This Month</button>
+ </div>
+ <main class="sheet">
+  <div class="brand">🌺 <input id="company" value="Vishwakarma Packers" aria-label="Company name" style="width:min(75%,440px);border:0;background:transparent;text-align:center;color:inherit;font:inherit"> 🌺</div>
+  <div class="address"><input id="address" value="Ganeshpuri (Bhiluda) Sagwara, Dungarpur (Raj) 314031" style="width:100%;border:0;text-align:center;font-weight:700;color:inherit;background:transparent"></div>
+  <table class="meta">
+   <tr><td>Name of Work / Worker</td><td><input id="worker" value="Gauri Shankar Katara"></td></tr>
+   <tr><td>Year, Month</td><td><div class="month-controls"><select id="month"></select><input id="year" type="number" min="2000" max="2100" value="2026"></div></td></tr>
+   <tr><td>Card No.</td><td><input id="card" value="1"></td></tr>
+   <tr><td>Address</td><td><input id="workerAddress" value="Ganeshpuri Bhiluda"></td></tr>
+  </table>
+  <div class="table-wrap">
+   <table class="att">
+    <thead><tr><th>Date</th><th>Present or Absent</th><th>All Time</th><th>उपादेयता</th><th>Signature</th></tr></thead>
+    <tbody id="days"></tbody>
+   </table>
+  </div>
+  <div class="summary">
+   <div class="sum">Total Present (P)<strong id="presentTotal">0</strong></div>
+   <div class="sum">Half Day (½)<strong id="halfTotal">0</strong></div>
+   <div class="sum">Total All Time<strong id="timeTotal">0</strong></div>
+  </div>
+  <div class="signature">Authorized Signature <input id="authorized" value=""></div>
+  <div class="note">Offline Attendance App • Changes are saved automatically on this device</div>
+ </main>
+</div>
+<script>
+// Dynamic PWA Manifest Setup
+const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#10245b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="240" fill="#08d6dc" font-family="Arial,sans-serif" font-weight="bold">VP</text></svg>`;
+const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+const manifest = {
+  name: "Vishwakarma Packers Attendance",
+  short_name: "VP Attendance",
+  start_url: location.href,
+  display: "standalone",
+  background_color: "#eef2f5",
+  theme_color: "#10245b",
+  icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+};
+const manifestLink = document.createElement('link');
+manifestLink.rel = 'manifest';
+manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+document.head.appendChild(manifestLink);
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  btn.style.display = 'inline-block';
+  btn.onclick = async () => {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btn.style.display = 'none';
+  };
+});
+
+// App Logic
+const $=id=>document.getElementById(id);
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+months.forEach((m,i)=>{let o=document.createElement('option');o.value=i;o.textContent=m;$('month').append(o)});
+$('month').value=10;
+const fields=['company','address','worker','month','year','card','workerAddress','authorized'];
+let currentKey='';
+function key(){return 'vishwakarma_attendance_v2_'+[$('company').value,$('worker').value,$('year').value,$('month').value].map(x=>String(x).replace(/[^a-zA-Z0-9_-]/g,'_')).join('_')}
+function monthDays(){let y=Number($('year').value)||2026,m=Number($('month').value);return new Date(y,m+1,0).getDate()}
+function applyStatusColor(sel){sel.classList.remove('status-P','status-A');if(sel.value==='P')sel.classList.add('status-P');else if(sel.value==='A')sel.classList.add('status-A')}
+function parseTimeValue(val){val=String(val||'').trim();if(!val)return 0;if(val.includes(':')){const parts=val.split(':');return (parseFloat(parts[0])||0)+(parseFloat(parts[1])||0)/60}const n=parseFloat(val.replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:0}
+function makeRows(data=[]){
+ const body=$('days');body.innerHTML='';
+ for(let d=1;d<=monthDays();d++){
+  const saved=data[d-1]||{};
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td>
+  <td><select aria-label="Attendance day ${d}">
+   <option value=""></option><option value="P">P</option><option value="A">A</option><option value="½">½</option><option value="L">L</option></select></td>
+  <td><input aria-label="All Time day ${d}" value=""></td>
+  <td><input aria-label="उपादेयता day ${d}" value=""></td>
+  <td><input aria-label="Signature day ${d}" value=""></td>`;
+  const inputs=tr.querySelectorAll('select,input');inputs[0].value=saved.status||'';inputs[1].value=saved.time||'';inputs[2].value=saved.utility||'';inputs[3].value=saved.signature||'';
+  applyStatusColor(inputs[0]);
+  inputs.forEach(el=>el.addEventListener('input',()=>{if(el.tagName==='SELECT')applyStatusColor(el);calculate();saveNow()}));
+  body.append(tr);
+ }
+ calculate();
+}
+function collect(){return [...$('days').rows].map(r=>({status:r.cells[1].querySelector('select').value,time:r.cells[2].querySelector('input').value,utility:r.cells[3].querySelector('input').value,signature:r.cells[4].querySelector('input').value}))}
+function calculate(){
+ let p=0,h=0,totalTime=0;
+ [...$('days').rows].forEach(r=>{const s=r.cells[1].querySelector('select').value;const t=r.cells[2].querySelector('input').value;if(s==='P')p++;else if(s==='½')h++;totalTime+=parseTimeValue(t)});
+ $('presentTotal').textContent=p;$('halfTotal').textContent=h;$('timeTotal').textContent=Number.isInteger(totalTime)?totalTime:totalTime.toFixed(2).replace(/\.?0+$/,'');
+}
+function saveNow(){
+ if(!$('days').rows.length)return;
+ const payload={fields:Object.fromEntries(fields.map(f=>[f,$(f).value])),days:collect()};
+ localStorage.setItem(key(),JSON.stringify(payload));currentKey=key();
+}
+function loadMonth(){
+ const k=key(),raw=localStorage.getItem(k);let data=[];
+ if(raw){try{let obj=JSON.parse(raw);if(obj.fields){fields.forEach(f=>{if(obj.fields[f]!==undefined && f!=='month' && f!=='year')$(f).value=obj.fields[f]})}data=obj.days||[]}catch(e){}}
+ currentKey=k;makeRows(data);
+}
+function switchMonth(){saveNow();loadMonth()}
+$('month').addEventListener('change',switchMonth);
+$('year').addEventListener('change',switchMonth);
+fields.filter(f=>!['month','year'].includes(f)).forEach(f=>$(f).addEventListener('input',()=>{saveNow();}));
+function downloadBackup(){
+ saveNow();let all={version:2,exportedAt:new Date().toISOString(),records:{}};
+ for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('vishwakarma_attendance_v2_'))all.records[k]=localStorage.getItem(k)}
+ const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Vishwakarma_Attendance_Backup.json';a.click();URL.revokeObjectURL(url);
+}
+function restoreBackup(event){
+ const file=event.target.files[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj.records)throw Error('Invalid backup');Object.entries(obj.records).forEach(([k,v])=>{if(k.startsWith('vishwakarma_attendance_v2_'))localStorage.setItem(k,v)});loadMonth();alert('Backup restore हो गया।')}catch(e){alert('यह सही Attendance Backup फाइल नहीं है।')}event.target.value=''};
+ reader.readAsText(file);
+}
+function clearMonth(){
+ if(!confirm('क्या आप इस महीने की पूरी attendance साफ करना चाहते हैं? यह बदलाव वापस नहीं होगा।'))return;
+ localStorage.removeItem(key());makeRows([]);
+}
+loadMonth();
+</script>
+</body>
+  </html>
